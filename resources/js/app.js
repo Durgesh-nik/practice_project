@@ -1,0 +1,37 @@
+import './bootstrap';
+import { createApp } from 'vue';
+import App from './App.vue';
+import router from './router';
+import api from '../js/services/api'
+// Vuetify setup
+import 'vuetify/styles'
+import { createVuetify } from 'vuetify'
+import * as components from 'vuetify/components'
+import * as directives from 'vuetify/directives'
+import { aliases, mdi } from 'vuetify/iconsets/mdi'
+import '@mdi/font/css/materialdesignicons.css'
+// import Toast from 'vue-toastification'
+import Vue3Toastify, { toast } from 'vue3-toastify';
+import 'vue3-toastify/dist/index.css';
+
+const vuetify = createVuetify({
+  components,
+  directives,
+  icons: {
+    defaultSet: 'mdi',
+    aliases,
+    sets: {
+      mdi,
+    },
+  },
+});
+
+const app = createApp(App);
+app.use(vuetify)
+app.use(router)
+// Use Tostify
+app.use(Vue3Toastify, {
+    autoClose: 3000,
+    position: "top-right",
+});
+app.mount('#app');
