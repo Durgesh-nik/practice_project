@@ -4,9 +4,7 @@ use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Log;
 
 // Public channel for testing
-Broadcast::channel('test-channel', function ($user) {
-    return true;
-});
+
 
 // Private channel for authenticated users
 Broadcast::channel('private-user-channel', function ($user) {
@@ -38,9 +36,9 @@ Broadcast::channel('App.Models.User.{userId}', function ($user, $id) {
     // Convert both to integers for comparison
     $userId = (int) $user->id;
     $expectedId = (int) $id;
-    
+
     $result = $userId === $expectedId;
-    
+
     Log::info('BROADCAST AUTH RESULT', [
         'user_id' => $userId,
         'expected_id' => $expectedId,
@@ -50,11 +48,3 @@ Broadcast::channel('App.Models.User.{userId}', function ($user, $id) {
     return $result;
 });
 
-// Allow all authenticated users for testing
-Broadcast::channel('private-*', function ($user) {
-    Log::info('PRIVATE WILDCARD CHANNEL', [
-        'user' => $user ? $user->toArray() : null,
-        'channel' => request()->input('channel_name')
-    ]);
-    return $user !== null;
-});

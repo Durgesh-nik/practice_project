@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
 use App\Notifications\ProductCreated;
 use App\Models\User;
+use Illuminate\Support\Facades\Notification;
 
 
 class ProductController extends Controller
@@ -47,7 +48,7 @@ class ProductController extends Controller
         if (!$user) {
             return response()->json(['error' => 'Unauthenticated'], 401);
         }
-        $user->notify(new ProductCreated($product, $user->id));
+        Notification::send($user, new ProductCreated($product, $user->id));
 
         return response()->json($product, 201);
     }

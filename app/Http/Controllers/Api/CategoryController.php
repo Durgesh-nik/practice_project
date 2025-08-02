@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Log;
 use App\Notifications\CategoryCreated;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Notification;
 use App\Models\User;
 
 
@@ -44,7 +45,7 @@ class CategoryController extends Controller
         if (!$user) {
             return response()->json(['error' => 'Unauthenticated'], 401);
         }
-        $user->notify(new CategoryCreated($category, $user->id));
+        Notification::send($user, new CategoryCreated($category, $user->id));
 
         return response()->json($category, 201);
     }

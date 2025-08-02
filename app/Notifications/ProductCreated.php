@@ -41,7 +41,7 @@ class ProductCreated extends Notification implements ShouldQueue, ShouldBroadcas
     {
         return [
             'product_id' => $this->product->id,
-            'message' => 'A new product has been created: ' . $this->product->name,
+            'message' => 'A new product has been created: ' . $this->product->product_name,
         ];
     }
 
@@ -52,15 +52,17 @@ class ProductCreated extends Notification implements ShouldQueue, ShouldBroadcas
     {
         return new BroadcastMessage([
             'product_id' => $this->product->id,
-            'message' => 'A new product has been created: ' . $this->product->name,
+            'message' => 'A new product has been created: ' . $this->product->product_name,
         ]);
     }
 
     /**
      * Get the channels the event should broadcast on.
      */
-    public function broadcastOn($notifiable)
+    public function broadcastOn(): array
     {
-        return new PrivateChannel("App.Models.User.{$this->userId}");
+        return [
+            new PrivateChannel("App.Models.User.{$this->userId}")
+        ];
     }
 }

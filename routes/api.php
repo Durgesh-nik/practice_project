@@ -15,23 +15,8 @@ Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:api');
 
-// Test route for debugging authentication
-Route::get('/test-auth', function (Request $request) {
-    return response()->json([
-        'authenticated' => auth()->check(),
-        'user' => auth()->user(),
-        'headers' => $request->headers->all(),
-        'auth_header' => $request->header('Authorization'),
-    ]);
-})->middleware('auth:api');
 
-// Test route to trigger broadcasting event
-Route::post('/test-broadcast', function (Request $request) {
-    event(new TestEvent('Hello from API!'));
-    return response()->json(['message' => 'Event broadcasted successfully']);
-})->middleware('auth:api');
-
-// Broadcasting authentication route
+// Broadcasting authentication route - moved outside auth middleware
 Route::post('/broadcasting/auth', [BroadcastController::class, 'authenticate'])
     ->middleware('auth:api');
 

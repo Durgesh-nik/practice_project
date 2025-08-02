@@ -59,8 +59,10 @@ class CategoryCreated extends Notification implements ShouldQueue, ShouldBroadca
     /**
      * Get the channels the event should broadcast on.
      */
-    public function broadcastOn($notifiable)
+    public function broadcastOn(): array
     {
-        return new PrivateChannel("App.Models.User.{$this->userId}");
+        return [
+            new PrivateChannel("App.Models.User.{$this->userId}")
+        ];
     }
 }

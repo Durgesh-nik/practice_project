@@ -77,7 +77,7 @@ return [
             'driver' => 'null',
         ],
 
-
+        'guards' => ['api'],
 
     ],
 

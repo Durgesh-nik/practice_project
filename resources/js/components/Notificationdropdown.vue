@@ -26,36 +26,58 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import Echo from '../echo'
 
 const props = defineProps({
     userId: {
         type: [String, Number],
-        required: true
-    }
+        required: true,
+    },
 })
-const userId = props.userId
 
+const userId = props.userId
 const notifications = ref([])
 
-// Computed property for unread count
 const unreadCount = computed(() =>
-    notifications.value.filter(n => !n.read_at).length
+    notifications.value.filter((n) => !n.read_at).length
 )
 
+function initNotificationChannel() {
+    const echoInstance = window.Echo // ✅ safely get Echo instance after login
+    if (!echoInstance || typeof echoInstance.private !== 'function') {
+        console.warn('⚠️ Echo is not initialized yet or invalid')
+        return
+    }
+
+    const channel = echoInstance.private(`App.Models.User.${userId}`)
+
+    channel.notification((notification) => {
+        console.log('🔔 Notification received:', notification)
+        if (notification.read_at === undefined) {
+            notification.read_at = null
+        }
+        notification.data = notification.data || {}
+        notifications.value.unshift(notification)
+    })
+
+    channel.listen(
+        '.Illuminate\\Notifications\\Events\\BroadcastNotificationCreated',
+        (e) => {
+            console.log('🧾 Raw notification event received:', e)
+        }
+    )
+}
+
 onMounted(() => {
-    Echo.private(`App.Models.User.${userId}`)
-        .notification((notification) => {
-            // For standard Laravel notifications, there's no `read` property by default, but there is `read_at`
-            if (notification.read_at === undefined) {
-                notification.read_at = null
-            }
-            // Ensure data is always there
-            notification.data = notification.data || {}
-            notifications.value.unshift(notification)
-        })
+    // Delay to wait for Echo instance after login
+    const checkEcho = setInterval(() => {
+        if (window.Echo && typeof window.Echo.private === 'function') {
+            clearInterval(checkEcho)
+            initNotificationChannel()
+        }
+    }, 300)
 })
 </script>
+
 
 <style scoped>
 /* Optional: custom styles */
